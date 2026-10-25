@@ -350,7 +350,7 @@ body::before{
     box-shadow:0 0 6px var(--copper);
 }
 
-/* ===== ПЛЕЙЛИСТЫ В ОДНУ ЛИНИЮ ===== */
+/* ===== ПЛЕЙЛИСТЫ ===== */
 .playlists{
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -489,6 +489,111 @@ body::before{
     opacity: 0.9;
 }
 
+/* ===== КНОПКА ОТКРЫТИЯ МОДАЛКИ ===== */
+.overlay-trigger {
+    background: none;
+    border: 1px solid rgba(224,90,29,.3);
+    color: var(--copper);
+    font-size: 12px;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: all 0.2s;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.overlay-trigger:hover {
+    background: var(--copper);
+    color: #000;
+    box-shadow: 0 0 8px var(--copper-glow);
+}
+
+/* ===== OVERLAY / МОДАЛКА ===== */
+.playlist-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+.playlist-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 8, 10, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.overlay-content {
+    position: relative;
+    width: min(600px, 90vw);
+    max-height: 80vh;
+    background: #0d0f13;
+    border: 1px solid rgba(224,90,29,.2);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(20px) scale(0.98);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 40px 80px rgba(0,0,0,.8);
+}
+
+.playlist-overlay.is-open .overlay-content {
+    transform: translateY(0) scale(1);
+}
+
+.overlay-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.overlay-title {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: var(--copper);
+    font-weight: 700;
+}
+
+.overlay-close {
+    background: none;
+    border: none;
+    color: #5a6370;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s;
+}
+.overlay-close:hover { color: #fff; }
+
+.overlay-list-wrapper {
+    overflow-y: auto;
+    padding: 15px;
+    flex: 1;
+}
+
+.overlay-list-wrapper::-webkit-scrollbar { width: 4px; }
+.overlay-list-wrapper::-webkit-scrollbar-track { background: transparent; }
+.overlay-list-wrapper::-webkit-scrollbar-thumb { background: rgba(224,90,29,.3); border-radius: 2px; }
+
 /* ===== ФУТЕР ===== */
 .footer{
     text-align:center;
@@ -550,6 +655,13 @@ body::before{
         margin:0;
         width:220px;
         height:220px;
+    }
+    .overlay-content {
+        width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
     }
 }
 </style>
@@ -634,13 +746,19 @@ body::before{
     <div class="playlists-header">
         <div class="genre-section genre-section-rockstep">
             <details open id="details-rockstep">
-                <summary><span>Rockstep</span></summary>
+                <summary>
+                    <span>Rockstep</span>
+                    <button class="overlay-trigger" data-genre="rockstep" title="Открыть полноэкранный список">⛶</button>
+                </summary>
             </details>
         </div>
 
         <div class="genre-section genre-section-dubstep">
             <details id="details-dubstep">
-                <summary><span>Dubstep</span></summary>
+                <summary>
+                    <span>Dubstep</span>
+                    <button class="overlay-trigger" data-genre="dubstep" title="Открыть полноэкранный список">⛶</button>
+                </summary>
             </details>
         </div>
     </div>
@@ -653,6 +771,20 @@ body::before{
         <div class="track-list" id="list-dubstep" style="display:none;"></div>
     </div>
 
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ПЛЕЙЛИСТА -->
+<div class="playlist-overlay" id="playlist-overlay">
+    <div class="overlay-backdrop" id="overlay-backdrop"></div>
+    <div class="overlay-content">
+        <div class="overlay-header">
+            <h2 class="overlay-title" id="overlay-title">PLAYLIST</h2>
+            <button class="overlay-close" id="overlay-close">✕</button>
+        </div>
+        <div class="overlay-list-wrapper">
+            <div class="track-list" id="overlay-track-list"></div>
+        </div>
+    </div>
 </div>
 
 <div class="footer">
@@ -1132,6 +1264,9 @@ async function loadTrack(index, playlist, autoPlay = true){
             items[index].classList.add('active');
         }
 
+        // Обновляем активный класс в модалке если она открыта
+        updateOverlayActive();
+
         timeCurrent.textContent = '00:00';
         timeTotal.textContent = '00:00';
 
@@ -1276,6 +1411,77 @@ function setupPlaylistToggles() {
     });
 }
 
+// === МОДАЛЬНОЕ ОКНО ПЛЕЙЛИСТА ===
+const overlay = document.getElementById('playlist-overlay');
+const overlayBackdrop = document.getElementById('overlay-backdrop');
+const overlayClose = document.getElementById('overlay-close');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayList = document.getElementById('overlay-track-list');
+
+function openPlaylistOverlay(genre) {
+    const playlist = genre === 'rockstep' ? playlistRockstep : playlistDubstep;
+    const title = genre === 'rockstep' ? 'ROCKSTEP COLLECTION' : 'DUBSTEP COLLECTION';
+    
+    overlayTitle.textContent = title;
+    overlayList.innerHTML = '';
+    
+    playlist.forEach((track, index) => {
+        const plays = trackStats[track.id] || 0;
+        const isActive = currentPlaylist === playlist && currentIndex === index;
+        
+        const div = document.createElement('div');
+        div.className = `track-item ${isActive ? 'active' : ''}`;
+        div.innerHTML = `
+            <div class="track-item-info">
+                <div class="track-item-name">${escapeHtml(track.name)}</div>
+                <div class="track-item-meta">${escapeHtml(track.genre)}</div>
+            </div>
+            <div class="track-plays">${plays} ▶</div>
+        `;
+        div.addEventListener('click', () => {
+            loadTrack(index, playlist, true);
+        });
+        overlayList.appendChild(div);
+    });
+
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePlaylistOverlay() {
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+}
+
+function updateOverlayActive() {
+    if (!overlay.classList.contains('is-open')) return;
+    const items = overlayList.querySelectorAll('.track-item');
+    items.forEach(el => el.classList.remove('active'));
+    const isRock = overlayTitle.textContent.includes('ROCKSTEP');
+    if ((isRock && currentPlaylist === playlistRockstep) || (!isRock && currentPlaylist === playlistDubstep)) {
+        if (items[currentIndex]) items[currentIndex].classList.add('active');
+    }
+}
+
+// Привязка кнопок ⛶ к модалке
+document.querySelectorAll('.overlay-trigger').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openPlaylistOverlay(btn.dataset.genre);
+    });
+});
+
+overlayClose.addEventListener('click', closePlaylistOverlay);
+overlayBackdrop.addEventListener('click', closePlaylistOverlay);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+        closePlaylistOverlay();
+    }
+});
+
+// Блокировка контекстного меню и devtools
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', (e) => {
     if (
