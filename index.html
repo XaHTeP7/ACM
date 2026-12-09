@@ -37,6 +37,7 @@ body::before{
     max-width:960px;
     margin:0 auto;
     padding:40px 20px;
+    padding-bottom: 80px; /* Отступ для фиксированной кнопки */
 }
 
 .logo{
@@ -350,89 +351,101 @@ body::before{
     box-shadow:0 0 6px var(--copper);
 }
 
-/* ===== ПЛЕЙЛИСТЫ ===== */
+/* ===== БЛОКИ ПЛЕЙЛИСТОВ НА ГЛАВНОЙ ===== */
 .playlists{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:30px;
     margin-bottom:40px;
+    padding: 20px 0;
+    position: relative;
 }
 
-.playlists-header {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 30px;
-    margin-bottom: 12px;
-}
-
-.playlists-header::before {
+.playlists::before,
+.playlists::after {
     content: "";
     flex: 1;
     height: 2px;
+    pointer-events: none;
+}
+
+.playlists::before {
     background: linear-gradient(to left, rgba(224, 90, 29, 0.8), rgba(224, 90, 29, 0));
     clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 
-.playlists-header::after {
-    content: "";
-    flex: 1;
-    height: 2px;
+.playlists::after {
     background: linear-gradient(to right, rgba(224, 90, 29, 0.8), rgba(224, 90, 29, 0));
     clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.genre-section summary {
-    background: transparent;
-    border: none;
+.playlist-btn-block {
     color: var(--copper);
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 2px;
     text-transform: uppercase;
+    font-weight: 600;
     cursor: pointer;
+    transition: color 0.3s, text-shadow 0.3s;
+    padding: 10px 15px;
+    border-radius: 6px;
+    user-select: none;
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: color 0.3s, text-shadow 0.3s;
-    list-style: none;
 }
 
-.genre-section summary::-webkit-details-marker { display: none; }
-
-.genre-section summary:hover {
+.playlist-btn-block:hover {
     color: #ff773d;
     text-shadow: 0 0 10px var(--copper-glow);
+    background: rgba(255,255,255,0.02);
 }
 
-.genre-section-rockstep summary span::after {
+.playlist-btn-block::after {
     content: "▼";
-    display: inline-block;
-    margin-left: 8px;
     font-size: 8px;
     transition: transform 0.3s;
 }
 
-.genre-section-dubstep summary span::before {
-    content: "▼";
-    display: inline-block;
-    margin-right: 8px;
-    font-size: 8px;
-    transition: transform 0.3s;
+/* ===== КНОПКА + У ТРЕКА ===== */
+.add-to-playlist {
+    background: none;
+    border: 1px solid rgba(224,90,29,.3);
+    color: var(--copper);
+    font-size: 16px;
+    font-weight: 700;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 10px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    line-height: 1;
+    font-family: inherit;
+}
+.add-to-playlist:hover {
+    background: var(--copper);
+    color: #000;
+    box-shadow: 0 0 8px var(--copper-glow);
+}
+.add-to-playlist.in-playlist {
+    background: rgba(224,90,29,.15);
+    color: var(--copper);
+    border-color: var(--copper);
 }
 
-.genre-section details[open] summary span::before,
-.genre-section details[open] summary span::after {
-    transform: rotate(180deg);
-}
-
+/* ===== ЭЛЕМЕНТЫ ТРЕКОВ ===== */
 .track-list{
     display:flex;
     flex-direction:column;
     gap:6px;
 }
 
-/* ЭЛЕМЕНТЫ ТРЕКОВ */
 .track-item{
     display:flex;
     justify-content:space-between;
@@ -489,66 +502,7 @@ body::before{
     opacity: 0.9;
 }
 
-/* ===== КНОПКА ОТКРЫТИЯ МОДАЛКИ ===== */
-.overlay-trigger {
-    background: none;
-    border: 1px solid rgba(224,90,29,.3);
-    color: var(--copper);
-    font-size: 12px;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-left: 12px;
-    transition: all 0.2s;
-    vertical-align: middle;
-    line-height: 1;
-}
-
-.overlay-trigger:hover {
-    background: var(--copper);
-    color: #000;
-    box-shadow: 0 0 8px var(--copper-glow);
-}
-
-/* ===== КНОПКА + У ТРЕКА ===== */
-.add-to-playlist {
-    background: none;
-    border: 1px solid rgba(224,90,29,.3);
-    color: var(--copper);
-    font-size: 16px;
-    font-weight: 700;
-    width: 26px;
-    height: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-left: 10px;
-    flex-shrink: 0;
-    transition: all 0.2s;
-    line-height: 1;
-    font-family: inherit;
-}
-.add-to-playlist:hover {
-    background: var(--copper);
-    color: #000;
-    box-shadow: 0 0 8px var(--copper-glow);
-}
-.add-to-playlist.in-playlist {
-    background: rgba(224,90,29,.15);
-    color: var(--copper);
-    border-color: var(--copper);
-}
-
 /* ===== ПОЛЬЗОВАТЕЛЬСКИЙ ПЛЕЙЛИСТ ===== */
-.user-playlist-block {
-    margin-bottom: 40px;
-}
 .user-playlist-block .track-item {
     cursor: default;
 }
@@ -611,6 +565,37 @@ body::before{
     font-size: 12px;
     background: var(--card);
     border-radius: 6px;
+}
+
+/* ===== ФИКСИРОВАННАЯ КНОПКА ПЛЕЙЛИСТА ===== */
+.fixed-playlist-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    background: #12151b;
+    border: 1px solid var(--copper);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--copper);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 15px var(--copper-glow);
+    cursor: pointer;
+    z-index: 900;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.fixed-playlist-btn:hover {
+    transform: scale(1.1);
+    background: #202530;
+}
+
+.fixed-playlist-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
 }
 
 /* ===== OVERLAY / МОДАЛКА ===== */
@@ -775,6 +760,19 @@ body::before{
         justify-content: center;
         font-size: 20px;
     }
+    .playlists {
+        gap: 15px;
+    }
+    .playlist-btn-block {
+        padding: 10px 5px;
+        font-size: 11px;
+    }
+    .fixed-playlist-btn {
+        bottom: 15px;
+        right: 15px;
+        width: 50px;
+        height: 50px;
+    }
 }
 </style>
 </head>
@@ -853,51 +851,21 @@ body::before{
 
 <audio id="audio-player" crossorigin="anonymous" preload="auto"></audio>
 
+<!-- НОВЫЕ БЛОКИ ПЛЕЙЛИСТОВ НА ГЛАВНОЙ -->
 <div class="playlists">
-
-    <div class="playlists-header">
-        <div class="genre-section genre-section-rockstep">
-            <details open id="details-rockstep">
-                <summary>
-                    <span>Rockstep</span>
-                    <button class="overlay-trigger" data-genre="rockstep" title="Открыть полноэкранный список">⛶</button>
-                </summary>
-            </details>
-        </div>
-
-        <div class="genre-section genre-section-dubstep">
-            <details id="details-dubstep">
-                <summary>
-                    <span>Dubstep</span>
-                    <button class="overlay-trigger" data-genre="dubstep" title="Открыть полноэкранный список">⛶</button>
-                </summary>
-            </details>
-        </div>
+    <div class="playlist-btn-block" data-genre="rockstep">
+        Rockstep
     </div>
-
-    <div class="genre-section genre-section-rockstep">
-        <div class="track-list" id="list-rockstep"></div>
+    <div class="playlist-btn-block" data-genre="dubstep">
+        Dubstep
     </div>
-
-    <div class="genre-section genre-section-dubstep">
-        <div class="track-list" id="list-dubstep" style="display:none;"></div>
-    </div>
-
 </div>
 
-<!-- ПОЛЬЗОВАТЕЛЬСКИЙ ПЛЕЙЛИСТ -->
-<div class="user-playlist-block">
-    <div class="playlists-header">
-        <div class="genre-section">
-            <details open id="details-user">
-                <summary>
-                    <span>Мой плейлист</span>
-                    <button class="overlay-trigger" data-genre="user" title="Открыть полноэкранный список">⛶</button>
-                </summary>
-            </details>
-        </div>
-    </div>
-    <div class="track-list" id="list-user"></div>
+<!-- ФИКСИРОВАННАЯ КНОПКА МОЕГО ПЛЕЙЛИСТА -->
+<div class="fixed-playlist-btn" id="fixed-playlist-btn" title="Мой плейлист">
+    <svg viewBox="0 0 24 24">
+        <path d="M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z"/>
+    </svg>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО ПЛЕЙЛИСТА -->
@@ -1191,8 +1159,11 @@ function getUserPlaylistIds() {
 
 function saveUserPlaylistIds(ids) {
     localStorage.setItem(USER_PLAYLIST_KEY, JSON.stringify(ids));
-    renderUserPlaylist();
     updateAddButtons();
+    // Если открыт overlay с моим плейлистом — перерисовываем
+    if (overlay.classList.contains('is-open') && overlayTitle.textContent === 'МОЙ ПЛЕЙЛИСТ') {
+        openUserPlaylistOverlay();
+    }
 }
 
 function findTrackById(id) {
@@ -1244,9 +1215,15 @@ async function fetchStats() {
     try {
         const res = await fetch(`${WORKER_URL}/stats`);
         trackStats = await res.json();
-        renderList(playlistRockstep, 'list-rockstep');
-        renderList(playlistDubstep, 'list-dubstep');
-        renderUserPlaylist();
+        if (overlay.classList.contains('is-open')) {
+            if (overlayTitle.textContent === 'МОЙ ПЛЕЙЛИСТ') {
+                openUserPlaylistOverlay();
+            } else if (overlayTitle.textContent.includes('ROCKSTEP')) {
+                openPlaylistOverlay('rockstep');
+            } else if (overlayTitle.textContent.includes('DUBSTEP')) {
+                openPlaylistOverlay('dubstep');
+            }
+        }
     } catch (e) {
         console.log('Stats error:', e);
     }
@@ -1443,19 +1420,18 @@ async function loadTrack(index, playlist, autoPlay = true){
 
         document.querySelectorAll('.track-item').forEach(el => el.classList.remove('active'));
 
+        // Подсветка активного трека в списках, если они открыты
         let listId = null;
         if (playlist === playlistRockstep) listId = 'list-rockstep';
         else if (playlist === playlistDubstep) listId = 'list-dubstep';
 
         if (listId) {
             const list = document.getElementById(listId);
-            const items = list.querySelectorAll('.track-item');
-            if(items[index]){
-                items[index].classList.add('active');
+            if (list) {
+                const items = list.querySelectorAll('.track-item');
+                if(items[index]) items[index].classList.add('active');
             }
         }
-
-        updateOverlayActive();
 
         timeCurrent.textContent = '00:00';
         timeTotal.textContent = '00:00';
@@ -1557,156 +1533,22 @@ window.addEventListener('click', () => {
     }
 }, { once: true });
 
-// ===== РЕНДЕР СПИСКОВ =====
-function renderList(list, containerId){
-    const container = document.getElementById(containerId);
-    container.innerHTML = '';
-
-    list.forEach((track, index) => {
-        const plays = trackStats[track.id] || 0;
-        const div = document.createElement('div');
-        div.className = 'track-item';
-        div.innerHTML = `
-            <div class="track-item-info">
-                <div class="track-item-name">${escapeHtml(track.name)}</div>
-                <div class="track-item-meta">${escapeHtml(track.genre)}</div>
-            </div>
-            <div class="track-plays">${plays} ▶</div>
-            <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="Добавить в плейлист">+</button>
-        `;
-        div.addEventListener('click', (e) => {
-            if (e.target.closest('.add-to-playlist')) return;
-            loadTrack(index, list, true);
-        });
-        container.appendChild(div);
-    });
-
-    container.querySelectorAll('.add-to-playlist').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            addToUserPlaylist(btn.dataset.trackId);
-        });
-    });
-
-    updateAddButtons();
-}
-
-function renderUserPlaylist() {
-    const container = document.getElementById('list-user');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const tracks = getUserPlaylistTracks();
-
-    if (tracks.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'user-playlist-empty';
-        empty.textContent = 'Плейлист пуст. Нажмите + у трека, чтобы добавить.';
-        container.appendChild(empty);
-        return;
-    }
-
-    tracks.forEach((track, index) => {
-        const plays = trackStats[track.id] || 0;
-        const div = document.createElement('div');
-        div.className = 'track-item';
-        div.draggable = true;
-        div.dataset.index = index;
-        div.dataset.trackId = track.id;
-        div.innerHTML = `
-            <div class="drag-handle" title="Перетащить">⠿</div>
-            <div class="track-item-info">
-                <div class="track-item-name">${escapeHtml(track.name)}</div>
-                <div class="track-item-meta">${escapeHtml(track.genre)}</div>
-            </div>
-            <div class="track-plays">${plays} ▶</div>
-            <div class="upd-controls">
-                <button class="upd-btn up" data-action="up" title="Выше">↑</button>
-                <button class="upd-btn down" data-action="down" title="Ниже">↓</button>
-                <button class="upd-btn remove" data-action="remove" title="Удалить">✕</button>
-            </div>
-        `;
-
-        div.querySelector('.track-item-info').addEventListener('click', () => {
-            const userTracks = getUserPlaylistTracks();
-            loadTrack(index, userTracks, true);
-        });
-
-        div.querySelectorAll('.upd-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const action = btn.dataset.action;
-                if (action === 'up') moveUserPlaylistItem(index, index - 1);
-                if (action === 'down') moveUserPlaylistItem(index, index + 1);
-                if (action === 'remove') removeFromUserPlaylist(track.id);
-            });
-        });
-
-        div.addEventListener('dragstart', (e) => {
-            div.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(index));
-        });
-        div.addEventListener('dragend', () => {
-            div.classList.remove('dragging');
-            container.querySelectorAll('.track-item').forEach(el => el.classList.remove('drag-over'));
-        });
-        div.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            div.classList.add('drag-over');
-        });
-        div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
-        div.addEventListener('drop', (e) => {
-            e.preventDefault();
-            div.classList.remove('drag-over');
-            const fromIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
-            const toIndex = index;
-            moveUserPlaylistItem(fromIndex, toIndex);
-        });
-
-        container.appendChild(div);
-    });
-}
-
-function escapeHtml(value){
-    return String(value ?? '')
-        .replaceAll('&','&amp;')
-        .replaceAll('<','&lt;')
-        .replaceAll('>','&gt;')
-        .replaceAll('"','&quot;')
-        .replaceAll("'","&#039;");
-}
-
-function setupPlaylistToggles() {
-    const detailsRock = document.getElementById('details-rockstep');
-    const detailsDub = document.getElementById('details-dubstep');
-    const listRock = document.getElementById('list-rockstep');
-    const listDub = document.getElementById('list-dubstep');
-
-    detailsRock.addEventListener('toggle', () => {
-        listRock.style.display = detailsRock.open ? 'flex' : 'none';
-    });
-
-    detailsDub.addEventListener('toggle', () => {
-        listDub.style.display = detailsDub.open ? 'flex' : 'none';
-    });
-
-    const detailsUser = document.getElementById('details-user');
-    const listUser = document.getElementById('list-user');
-    if (detailsUser && listUser) {
-        detailsUser.addEventListener('toggle', () => {
-            listUser.style.display = detailsUser.open ? 'flex' : 'none';
-        });
-    }
-}
-
-// === МОДАЛЬНОЕ ОКНО ПЛЕЙЛИСТА ===
+// ===== ОТКРЫТИЕ ПЛЕЙЛИСТОВ =====
 const overlay = document.getElementById('playlist-overlay');
 const overlayBackdrop = document.getElementById('overlay-backdrop');
 const overlayClose = document.getElementById('overlay-close');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayList = document.getElementById('overlay-track-list');
+
+document.querySelectorAll('.playlist-btn-block').forEach(btn => {
+    btn.addEventListener('click', () => {
+        openPlaylistOverlay(btn.dataset.genre);
+    });
+});
+
+document.getElementById('fixed-playlist-btn').addEventListener('click', () => {
+    openUserPlaylistOverlay();
+});
 
 function openPlaylistOverlay(genre) {
     if (genre === 'user') {
@@ -1836,25 +1678,6 @@ function closePlaylistOverlay() {
     document.body.style.overflow = '';
 }
 
-function updateOverlayActive() {
-    if (!overlay.classList.contains('is-open')) return;
-    const items = overlayList.querySelectorAll('.track-item');
-    items.forEach(el => el.classList.remove('active'));
-    const isRock = overlayTitle.textContent.includes('ROCKSTEP');
-    const isDub = overlayTitle.textContent.includes('DUBSTEP');
-    if ((isRock && currentPlaylist === playlistRockstep) || (isDub && currentPlaylist === playlistDubstep)) {
-        if (items[currentIndex]) items[currentIndex].classList.add('active');
-    }
-}
-
-document.querySelectorAll('.overlay-trigger').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openPlaylistOverlay(btn.dataset.genre);
-    });
-});
-
 overlayClose.addEventListener('click', closePlaylistOverlay);
 overlayBackdrop.addEventListener('click', closePlaylistOverlay);
 
@@ -1875,16 +1698,23 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+function escapeHtml(value){
+    return String(value ?? '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     applyLanguage();
     resizeCanvas();
     fetchStats();
-    setupPlaylistToggles();
-    renderUserPlaylist();
     loadTrack(0, playlistRockstep, false);
     audio.volume = Number(volumeSlider.value);
 });
 </script>
 
 </body>
-</html>
+    </html>
