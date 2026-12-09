@@ -37,7 +37,7 @@ body::before{
     max-width:960px;
     margin:0 auto;
     padding:40px 20px;
-    padding-bottom: 80px; /* Отступ для фиксированной кнопки */
+    padding-bottom: 80px;
 }
 
 .logo{
@@ -801,10 +801,11 @@ body::before{
 
     <div class="player-details">
         <div class="track-category" id="track-category">NOW PLAYING</div>
-        <div class="track-title" id="player-title">Villian Fate</div>
+        <!-- Дефолтный текст, если ничего не играет -->
+        <div class="track-title" id="player-title">AI CORE MIXES</div>
         
         <div class="track-meta-tags">
-            <span id="player-genre">Metalstep, Rap-Rock</span>
+            <span id="player-genre">SELECT A TRACK TO PLAY</span>
         </div>
 
         <div class="waveform-container" id="waveform">
@@ -851,18 +852,18 @@ body::before{
 
 <audio id="audio-player" crossorigin="anonymous" preload="auto"></audio>
 
-<!-- НОВЫЕ БЛОКИ ПЛЕЙЛИСТОВ НА ГЛАВНОЙ -->
+<!-- БЛОКИ ПЛЕЙЛИСТОВ НА ГЛАВНОЙ -->
 <div class="playlists">
-    <div class="playlist-btn-block" data-genre="rockstep">
+    <div class="playlist-btn-block" data-genre="rockstep" id="btn-genre-rockstep">
         Rockstep
     </div>
-    <div class="playlist-btn-block" data-genre="dubstep">
+    <div class="playlist-btn-block" data-genre="dubstep" id="btn-genre-dubstep">
         Dubstep
     </div>
 </div>
 
 <!-- ФИКСИРОВАННАЯ КНОПКА МОЕГО ПЛЕЙЛИСТА -->
-<div class="fixed-playlist-btn" id="fixed-playlist-btn" title="Мой плейлист">
+<div class="fixed-playlist-btn" id="fixed-playlist-btn" title="My Playlist">
     <svg viewBox="0 0 24 24">
         <path d="M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z"/>
     </svg>
@@ -920,8 +921,18 @@ const translations = {
             <p>Здесь нет коммерции и жёстких графиков. Только личный вкус, ручной отбор и то, что реально качает. Выкладываю годноту по мере её появления.</p>
         `,
         nowPlaying: "СЕЙЧАС ИГРАЕТ",
+        selectTrack: "ВЫБЕРИТЕ ТРЕК",
         support: "Поддержать проект",
-        copyright: "© 2026 AI Core Mixes · Все треки — бесплатно, только для прослушивания."
+        copyright: "© 2026 AI Core Mixes · Все треки — бесплатно, только для прослушивания.",
+        myPlaylist: "МОЙ ПЛЕЙЛИСТ",
+        playlistEmpty: "Плейлист пуст. Нажмите + у трека, чтобы добавить.",
+        titleMyPlaylist: "Мой плейлист",
+        titleAdd: "Добавить в плейлист",
+        titleInList: "Уже в плейлисте",
+        titleUp: "Выше",
+        titleDown: "Ниже",
+        titleRemove: "Удалить",
+        titleDrag: "Перетащить"
     },
     en: {
         aboutTitle: "About Project",
@@ -931,27 +942,52 @@ const translations = {
             <p>No commercialism or strict schedules. Just personal taste, hand-picked tracks, and pure energy. Releasing heavy hitters as they arrive.</p>
         `,
         nowPlaying: "NOW PLAYING",
+        selectTrack: "SELECT A TRACK TO PLAY",
         support: "Support Project",
-        copyright: "© 2026 AI Core Mixes · All tracks are free for listening only."
+        copyright: "© 2026 AI Core Mixes · All tracks are free for listening only.",
+        myPlaylist: "MY PLAYLIST",
+        playlistEmpty: "Playlist is empty. Click + on a track to add.",
+        titleMyPlaylist: "My Playlist",
+        titleAdd: "Add to playlist",
+        titleInList: "Already in playlist",
+        titleUp: "Move Up",
+        titleDown: "Move Down",
+        titleRemove: "Remove",
+        titleDrag: "Drag to reorder"
     }
 };
 
+let currentLang = 'ru';
+
 function applyLanguage() {
     const userLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-    const lang = userLang.startsWith('ru') || userLang.startsWith('uk') || userLang.startsWith('be') ? 'ru' : 'en';
-    const t = translations[lang];
+    currentLang = userLang.startsWith('ru') || userLang.startsWith('uk') || userLang.startsWith('be') ? 'ru' : 'en';
+    const t = translations[currentLang];
 
     const toggleEl = document.getElementById('about-toggle');
     const contentEl = document.getElementById('about-content');
     const categoryEl = document.getElementById('track-category');
     const coffeeText = document.getElementById('coffee-text');
     const copyEl = document.getElementById('copyright-text');
+    
+    // Если трек не выбран (по умолчанию)
+    const playerTitle = document.getElementById('player-title');
+    const playerGenre = document.getElementById('player-genre');
+    
+    if (playerTitle.textContent === 'AI CORE MIXES') {
+        playerGenre.textContent = t.selectTrack;
+    }
 
     if (toggleEl) toggleEl.innerHTML = `<span>${t.aboutTitle}</span>`;
     if (contentEl) contentEl.innerHTML = t.aboutText;
     if (categoryEl) categoryEl.textContent = t.nowPlaying;
     if (coffeeText) coffeeText.textContent = t.support;
     if (copyEl) copyEl.textContent = t.copyright;
+    
+    // Плашка "Мой плейлист" в оверлее, если он открыт
+    if (overlay.classList.contains('is-open') && overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist) {
+        overlayTitle.textContent = t.myPlaylist;
+    }
 }
 
 const playlistRockstep = [
@@ -1160,8 +1196,7 @@ function getUserPlaylistIds() {
 function saveUserPlaylistIds(ids) {
     localStorage.setItem(USER_PLAYLIST_KEY, JSON.stringify(ids));
     updateAddButtons();
-    // Если открыт overlay с моим плейлистом — перерисовываем
-    if (overlay.classList.contains('is-open') && overlayTitle.textContent === 'МОЙ ПЛЕЙЛИСТ') {
+    if (overlay.classList.contains('is-open') && (overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist)) {
         openUserPlaylistOverlay();
     }
 }
@@ -1200,11 +1235,12 @@ function moveUserPlaylistItem(fromIndex, toIndex) {
 
 function updateAddButtons() {
     const ids = getUserPlaylistIds();
+    const t = translations[currentLang];
     document.querySelectorAll('.add-to-playlist').forEach(btn => {
         const inList = ids.includes(btn.dataset.trackId);
         btn.classList.toggle('in-playlist', inList);
         btn.textContent = inList ? '✓' : '+';
-        btn.title = inList ? 'Уже в плейлисте' : 'Добавить в плейлист';
+        btn.title = inList ? t.titleInList : t.titleAdd;
     });
 }
 
@@ -1216,7 +1252,7 @@ async function fetchStats() {
         const res = await fetch(`${WORKER_URL}/stats`);
         trackStats = await res.json();
         if (overlay.classList.contains('is-open')) {
-            if (overlayTitle.textContent === 'МОЙ ПЛЕЙЛИСТ') {
+            if (overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist) {
                 openUserPlaylistOverlay();
             } else if (overlayTitle.textContent.includes('ROCKSTEP')) {
                 openPlaylistOverlay('rockstep');
@@ -1254,6 +1290,7 @@ let currentPlaylist = playlistRockstep;
 let currentIndex = 0;
 let isShuffle = false;
 let isRepeat = false;
+let isPlayerInitialized = false; // Флаг, запущен ли плеер
 
 let audioCtx = null;
 let analyser = null;
@@ -1383,6 +1420,7 @@ async function loadTrack(index, playlist, autoPlay = true){
 
     currentPlaylist = playlist;
     currentIndex = index;
+    isPlayerInitialized = true; // Отмечаем, что плеер запущен
 
     const track = playlist[index];
 
@@ -1419,19 +1457,13 @@ async function loadTrack(index, playlist, autoPlay = true){
         audio.load();
 
         document.querySelectorAll('.track-item').forEach(el => el.classList.remove('active'));
-
-        // Подсветка активного трека в списках, если они открыты
-        let listId = null;
-        if (playlist === playlistRockstep) listId = 'list-rockstep';
-        else if (playlist === playlistDubstep) listId = 'list-dubstep';
-
-        if (listId) {
-            const list = document.getElementById(listId);
-            if (list) {
-                const items = list.querySelectorAll('.track-item');
-                if(items[index]) items[index].classList.add('active');
-            }
-        }
+        
+        // Обновляем подсветку в оверлее
+        const overlayItems = overlayList.querySelectorAll('.track-item');
+        overlayItems.forEach((el, idx) => {
+            const isActive = (currentPlaylist === playlist && currentIndex === idx);
+            el.classList.toggle('active', isActive);
+        });
 
         timeCurrent.textContent = '00:00';
         timeTotal.textContent = '00:00';
@@ -1448,6 +1480,13 @@ async function loadTrack(index, playlist, autoPlay = true){
 }
 
 function togglePlay(){
+    // Если плеер не инициализирован (пользователь нажал Play на пустом плеере), 
+    // запускаем первый трек из дефолтного плейлиста
+    if (!isPlayerInitialized) {
+        loadTrack(0, playlistRockstep, true);
+        return;
+    }
+
     initAudioContext();
     if(audio.paused){
         audio.play().catch(e => console.log('Play issue:', e));
@@ -1457,11 +1496,13 @@ function togglePlay(){
 }
 
 function nextTrack(){
+    if (!isPlayerInitialized) return;
     let next = isShuffle ? Math.floor(Math.random() * currentPlaylist.length) : (currentIndex + 1) % currentPlaylist.length;
     loadTrack(next, currentPlaylist, true);
 }
 
 function prevTrack(){
+    if (!isPlayerInitialized) return;
     if(audio.currentTime > 3){
         audio.currentTime = 0;
         return;
@@ -1503,6 +1544,7 @@ audio.addEventListener('loadedmetadata', () => {
 });
 
 waveform.addEventListener('click', (e) => {
+    if (!isPlayerInitialized) return;
     const rect = waveform.getBoundingClientRect();
     const pct = (e.clientX - rect.left) / rect.width;
     if(audio.duration){
@@ -1574,11 +1616,12 @@ function openPlaylistOverlay(genre) {
                 <div class="track-item-meta">${escapeHtml(track.genre)}</div>
             </div>
             <div class="track-plays">${plays} ▶</div>
-            <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="Добавить в плейлист">+</button>
+            <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleAdd}">+</button>
         `;
         div.addEventListener('click', (e) => {
             if (e.target.closest('.add-to-playlist')) return;
             loadTrack(index, playlist, true);
+            updateOverlayActive();
         });
         overlayList.appendChild(div);
     });
@@ -1596,7 +1639,7 @@ function openPlaylistOverlay(genre) {
 }
 
 function openUserPlaylistOverlay() {
-    overlayTitle.textContent = 'МОЙ ПЛЕЙЛИСТ';
+    overlayTitle.textContent = translations[currentLang].myPlaylist;
     overlayList.innerHTML = '';
 
     const tracks = getUserPlaylistTracks();
@@ -1604,7 +1647,7 @@ function openUserPlaylistOverlay() {
     if (tracks.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'user-playlist-empty';
-        empty.textContent = 'Плейлист пуст. Нажмите + у трека, чтобы добавить.';
+        empty.textContent = translations[currentLang].playlistEmpty;
         overlayList.appendChild(empty);
     } else {
         tracks.forEach((track, index) => {
@@ -1615,21 +1658,22 @@ function openUserPlaylistOverlay() {
             div.dataset.index = index;
             div.dataset.trackId = track.id;
             div.innerHTML = `
-                <div class="drag-handle">⠿</div>
+                <div class="drag-handle" title="${translations[currentLang].titleDrag}">⠿</div>
                 <div class="track-item-info">
                     <div class="track-item-name">${escapeHtml(track.name)}</div>
                     <div class="track-item-meta">${escapeHtml(track.genre)}</div>
                 </div>
                 <div class="track-plays">${plays} ▶</div>
                 <div class="upd-controls">
-                    <button class="upd-btn up" data-action="up" title="Выше">↑</button>
-                    <button class="upd-btn down" data-action="down" title="Ниже">↓</button>
-                    <button class="upd-btn remove" data-action="remove" title="Удалить">✕</button>
+                    <button class="upd-btn up" data-action="up" title="${translations[currentLang].titleUp}">↑</button>
+                    <button class="upd-btn down" data-action="down" title="${translations[currentLang].titleDown}">↓</button>
+                    <button class="upd-btn remove" data-action="remove" title="${translations[currentLang].titleRemove}">✕</button>
                 </div>
             `;
             div.querySelector('.track-item-info').addEventListener('click', () => {
                 const userTracks = getUserPlaylistTracks();
                 loadTrack(index, userTracks, true);
+                updateOverlayActive();
             });
             div.querySelectorAll('.upd-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -1673,6 +1717,26 @@ function openUserPlaylistOverlay() {
     document.body.style.overflow = 'hidden';
 }
 
+function updateOverlayActive() {
+    if (!overlay.classList.contains('is-open')) return;
+    const items = overlayList.querySelectorAll('.track-item');
+    items.forEach(el => el.classList.remove('active'));
+    const isUser = overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist;
+    const isRock = overlayTitle.textContent.includes('ROCKSTEP');
+    const isDub = overlayTitle.textContent.includes('DUBSTEP');
+    
+    if (isUser) {
+        // Для пользовательского плейлиста логика подсветки опирается на совпадение объекта плейлиста
+        // Т.к. currentPlaylist === userTracks создается на лету, мы просто не подсвечиваем его
+        // (можно доработать при необходимости, но для юзерского списка это не критично)
+        return;
+    }
+    
+    if ((isRock && currentPlaylist === playlistRockstep) || (isDub && currentPlaylist === playlistDubstep)) {
+        if (items[currentIndex]) items[currentIndex].classList.add('active');
+    }
+}
+
 function closePlaylistOverlay() {
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
@@ -1711,10 +1775,9 @@ window.addEventListener('DOMContentLoaded', () => {
     applyLanguage();
     resizeCanvas();
     fetchStats();
-    loadTrack(0, playlistRockstep, false);
     audio.volume = Number(volumeSlider.value);
 });
 </script>
 
 </body>
-    </html>
+</html>
