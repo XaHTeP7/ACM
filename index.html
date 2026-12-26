@@ -686,6 +686,142 @@ body::before{
 .overlay-list-wrapper::-webkit-scrollbar-track { background: transparent; }
 .overlay-list-wrapper::-webkit-scrollbar-thumb { background: rgba(224,90,29,.3); border-radius: 2px; }
 
+/* ===== ПОИСК И СВОРАЧИВАЕМЫЙ ФИЛЬТР ===== */
+.overlay-tools {
+    padding: 12px 15px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.overlay-search {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.overlay-search:focus {
+    border-color: var(--copper);
+}
+
+.overlay-search::placeholder {
+    color: #5a6370;
+}
+
+.filter-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.filter-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    font-weight: 600;
+}
+
+.filter-toggle-btn:hover {
+    color: #fff;
+    border-color: rgba(224,90,29,.4);
+}
+
+.filter-toggle-btn.has-active {
+    color: var(--copper);
+    border-color: var(--copper);
+    background: rgba(224,90,29,.1);
+}
+
+.filter-toggle-btn::after {
+    content: "▼";
+    font-size: 7px;
+    transition: transform 0.25s;
+}
+
+.filter-toggle-btn.open::after {
+    transform: rotate(180deg);
+}
+
+.filter-active-label {
+    font-size: 10px;
+    color: var(--copper);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.genre-chips {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 120px;
+    overflow-y: auto;
+    padding: 8px;
+    background: rgba(0,0,0,.3);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+}
+
+.genre-chips.open {
+    display: flex;
+}
+
+.genre-chips::-webkit-scrollbar { width: 3px; }
+.genre-chips::-webkit-scrollbar-track { background: transparent; }
+.genre-chips::-webkit-scrollbar-thumb { background: rgba(224,90,29,.3); border-radius: 2px; }
+
+.genre-chip {
+    padding: 4px 10px;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.genre-chip:hover {
+    color: #fff;
+    border-color: rgba(224,90,29,.4);
+}
+
+.genre-chip.active {
+    color: var(--copper);
+    border-color: var(--copper);
+    background: rgba(224,90,29,.12);
+}
+
+.overlay-empty {
+    padding: 25px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 12px;
+}
+
 /* ===== ФУТЕР ===== */
 .footer{
     text-align:center;
@@ -885,6 +1021,14 @@ body::before{
             <h2 class="overlay-title" id="overlay-title">PLAYLIST</h2>
             <button class="overlay-close" id="overlay-close">✕</button>
         </div>
+        <div class="overlay-tools" id="overlay-tools">
+            <input type="text" class="overlay-search" id="overlay-search" placeholder="Поиск по названию или жанру...">
+            <div class="filter-toggle-row">
+                <button type="button" class="filter-toggle-btn" id="filter-toggle-btn">Жанры</button>
+                <span class="filter-active-label" id="filter-active-label"></span>
+            </div>
+            <div class="genre-chips" id="genre-chips"></div>
+        </div>
         <div class="overlay-list-wrapper">
             <div class="track-list" id="overlay-track-list"></div>
         </div>
@@ -940,7 +1084,11 @@ const translations = {
         titleUp: "Выше",
         titleDown: "Ниже",
         titleRemove: "Удалить",
-        titleDrag: "Перетащить"
+        titleDrag: "Перетащить",
+        searchPlaceholder: "Поиск по названию или жанру...",
+        allGenres: "Все",
+        noResults: "Ничего не найдено.",
+        genresBtn: "Жанры"
     },
     en: {
         aboutTitle: "About Project",
@@ -961,7 +1109,11 @@ const translations = {
         titleUp: "Move Up",
         titleDown: "Move Down",
         titleRemove: "Remove",
-        titleDrag: "Drag to reorder"
+        titleDrag: "Drag to reorder",
+        searchPlaceholder: "Search by title or genre...",
+        allGenres: "All",
+        noResults: "Nothing found.",
+        genresBtn: "Genres"
     }
 };
 
@@ -977,6 +1129,8 @@ function applyLanguage() {
     const categoryEl = document.getElementById('track-category');
     const coffeeText = document.getElementById('coffee-text');
     const copyEl = document.getElementById('copyright-text');
+    const searchEl = document.getElementById('overlay-search');
+    const filterBtn = document.getElementById('filter-toggle-btn');
     
     // Если трек не выбран (по умолчанию)
     const playerTitle = document.getElementById('player-title');
@@ -991,6 +1145,8 @@ function applyLanguage() {
     if (categoryEl) categoryEl.textContent = t.nowPlaying;
     if (coffeeText) coffeeText.textContent = t.support;
     if (copyEl) copyEl.textContent = t.copyright;
+    if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+    if (filterBtn) filterBtn.textContent = t.genresBtn;
     
     // Плашка "Мой плейлист" в оверлее, если он открыт
     if (overlay.classList.contains('is-open') && overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist) {
@@ -1592,12 +1748,64 @@ window.addEventListener('click', () => {
     }
 }, { once: true });
 
+// ===== КЛАВИАТУРА =====
+document.addEventListener('keydown', (e) => {
+    // Игнорируем, если фокус в поле ввода
+    const tag = (e.target.tagName || '').toLowerCase();
+    const isInput = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+        closePlaylistOverlay();
+        return;
+    }
+
+    if (isInput) return;
+
+    if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+    } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (isPlayerInitialized && audio.duration) {
+            audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+        }
+    } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (isPlayerInitialized && audio.duration) {
+            audio.currentTime = Math.max(0, audio.currentTime - 5);
+        }
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const v = Math.min(1, Number(audio.volume) + 0.05);
+        audio.volume = v;
+        volumeSlider.value = v;
+    } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const v = Math.max(0, Number(audio.volume) - 0.05);
+        audio.volume = v;
+        volumeSlider.value = v;
+    } else if (e.key === 'n' || e.key === 'N') {
+        nextTrack();
+    } else if (e.key === 'p' || e.key === 'P') {
+        prevTrack();
+    }
+});
+
 // ===== ОТКРЫТИЕ ПЛЕЙЛИСТОВ =====
 const overlay = document.getElementById('playlist-overlay');
 const overlayBackdrop = document.getElementById('overlay-backdrop');
 const overlayClose = document.getElementById('overlay-close');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayList = document.getElementById('overlay-track-list');
+const overlaySearch = document.getElementById('overlay-search');
+const genreChips = document.getElementById('genre-chips');
+const overlayTools = document.getElementById('overlay-tools');
+const filterToggleBtn = document.getElementById('filter-toggle-btn');
+const filterActiveLabel = document.getElementById('filter-active-label');
+
+let activeGenreFilter = 'all';
+let currentOverlayMode = null; // 'rockstep' | 'dubstep' | 'user'
+let currentOverlayTracks = [];
 
 document.querySelectorAll('.playlist-btn-block').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1609,35 +1817,126 @@ document.getElementById('fixed-playlist-btn').addEventListener('click', () => {
     openUserPlaylistOverlay();
 });
 
-function openPlaylistOverlay(genre) {
-    if (genre === 'user') {
-        openUserPlaylistOverlay();
+filterToggleBtn.addEventListener('click', () => {
+    const isOpen = genreChips.classList.toggle('open');
+    filterToggleBtn.classList.toggle('open', isOpen);
+});
+
+function getGenresForTracks(tracks) {
+    const set = new Set();
+    tracks.forEach(t => {
+        if (!t.genre) return;
+        t.genre.split(',').forEach(g => {
+            const clean = g.trim();
+            if (clean) set.add(clean);
+        });
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+function renderGenreChips(tracks) {
+    genreChips.innerHTML = '';
+    const t = translations[currentLang];
+    const genres = getGenresForTracks(tracks);
+
+    if (genres.length === 0) {
+        filterToggleBtn.style.display = 'none';
+        filterActiveLabel.textContent = '';
         return;
     }
 
-    const playlist = genre === 'rockstep' ? playlistRockstep : playlistDubstep;
-    const title = genre === 'rockstep' ? 'ROCKSTEP COLLECTION' : 'DUBSTEP COLLECTION';
+    filterToggleBtn.style.display = '';
 
-    overlayTitle.textContent = title;
+    const allChip = document.createElement('div');
+    allChip.className = `genre-chip ${activeGenreFilter === 'all' ? 'active' : ''}`;
+    allChip.textContent = t.allGenres;
+    allChip.addEventListener('click', () => {
+        activeGenreFilter = 'all';
+        updateFilterUI();
+        renderFilteredList();
+    });
+    genreChips.appendChild(allChip);
+
+    genres.forEach(g => {
+        const chip = document.createElement('div');
+        chip.className = `genre-chip ${activeGenreFilter === g ? 'active' : ''}`;
+        chip.textContent = g;
+        chip.addEventListener('click', () => {
+            activeGenreFilter = activeGenreFilter === g ? 'all' : g;
+            updateFilterUI();
+            renderFilteredList();
+        });
+        genreChips.appendChild(chip);
+    });
+
+    updateFilterUI();
+}
+
+function updateFilterUI() {
+    const t = translations[currentLang];
+    const isActive = activeGenreFilter !== 'all';
+
+    filterToggleBtn.classList.toggle('has-active', isActive);
+    filterActiveLabel.textContent = isActive ? activeGenreFilter : '';
+
+    // Обновляем активный класс у чипсов без полной перерисовки
+    genreChips.querySelectorAll('.genre-chip').forEach(chip => {
+        const isAll = chip.textContent === t.allGenres;
+        if (isAll) {
+            chip.classList.toggle('active', activeGenreFilter === 'all');
+        } else {
+            chip.classList.toggle('active', chip.textContent === activeGenreFilter);
+        }
+    });
+}
+
+function renderFilteredList() {
+    if (!currentOverlayMode) return;
     overlayList.innerHTML = '';
 
-    playlist.forEach((track, index) => {
+    const query = (overlaySearch.value || '').trim().toLowerCase();
+    const filtered = currentOverlayTracks.filter(track => {
+        const matchQuery = !query ||
+            track.name.toLowerCase().includes(query) ||
+            (track.genre || '').toLowerCase().includes(query);
+        const matchGenre = activeGenreFilter === 'all' ||
+            (track.genre || '').split(',').map(g => g.trim()).includes(activeGenreFilter);
+        return matchQuery && matchGenre;
+    });
+
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'overlay-empty';
+        empty.textContent = translations[currentLang].noResults;
+        overlayList.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(track => {
+        const originalIndex = currentOverlayTracks.indexOf(track);
         const plays = trackStats[track.id] || 0;
-        const isActive = currentPlaylist === playlist && currentIndex === index;
+        const isActive = currentOverlayMode !== 'user' &&
+            currentPlaylist === currentOverlayTracks &&
+            currentIndex === originalIndex;
 
         const div = document.createElement('div');
         div.className = `track-item ${isActive ? 'active' : ''}`;
         div.innerHTML = `
             <div class="track-item-info">
                 <div class="track-item-name">${escapeHtml(track.name)}</div>
-                <div class="track-item-meta">${escapeHtml(track.genre)}</div>
+                <div class="track-item-meta">${escapeHtml(track.genre || '')}</div>
             </div>
             <div class="track-plays">${plays} ▶</div>
             <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleAdd}">+</button>
         `;
         div.addEventListener('click', (e) => {
             if (e.target.closest('.add-to-playlist')) return;
-            loadTrack(index, playlist, true);
+            if (currentOverlayMode === 'user') {
+                const userTracks = getUserPlaylistTracks();
+                loadTrack(originalIndex, userTracks, true);
+            } else {
+                loadTrack(originalIndex, currentOverlayTracks, true);
+            }
             updateOverlayActive();
         });
         overlayList.appendChild(div);
@@ -1650,24 +1949,47 @@ function openPlaylistOverlay(genre) {
         });
     });
 
-    overlay.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
     updateAddButtons();
 }
 
+function openPlaylistOverlay(genre) {
+    if (genre === 'user') {
+        openUserPlaylistOverlay();
+        return;
+    }
+
+    currentOverlayMode = genre;
+    currentOverlayTracks = genre === 'rockstep' ? playlistRockstep : playlistDubstep;
+    const title = genre === 'rockstep' ? 'ROCKSTEP COLLECTION' : 'DUBSTEP COLLECTION';
+
+    overlayTitle.textContent = title;
+    overlayTools.style.display = '';
+    activeGenreFilter = 'all';
+    overlaySearch.value = '';
+    genreChips.classList.remove('open');
+    filterToggleBtn.classList.remove('open');
+
+    renderGenreChips(currentOverlayTracks);
+    renderFilteredList();
+
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+}
+
 function openUserPlaylistOverlay() {
+    currentOverlayMode = 'user';
+    currentOverlayTracks = getUserPlaylistTracks();
     overlayTitle.textContent = translations[currentLang].myPlaylist;
+    overlayTools.style.display = 'none';
     overlayList.innerHTML = '';
 
-    const tracks = getUserPlaylistTracks();
-
-    if (tracks.length === 0) {
+    if (currentOverlayTracks.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'user-playlist-empty';
         empty.textContent = translations[currentLang].playlistEmpty;
         overlayList.appendChild(empty);
     } else {
-        tracks.forEach((track, index) => {
+        currentOverlayTracks.forEach((track, index) => {
             const plays = trackStats[track.id] || 0;
             const div = document.createElement('div');
             div.className = 'track-item';
@@ -1734,18 +2056,19 @@ function openUserPlaylistOverlay() {
     document.body.style.overflow = 'hidden';
 }
 
+overlaySearch.addEventListener('input', () => {
+    renderFilteredList();
+});
+
 function updateOverlayActive() {
     if (!overlay.classList.contains('is-open')) return;
     const items = overlayList.querySelectorAll('.track-item');
     items.forEach(el => el.classList.remove('active'));
-    const isUser = overlayTitle.textContent === translations['ru'].myPlaylist || overlayTitle.textContent === translations['en'].myPlaylist;
+    const isUser = currentOverlayMode === 'user';
     const isRock = overlayTitle.textContent.includes('ROCKSTEP');
     const isDub = overlayTitle.textContent.includes('DUBSTEP');
     
     if (isUser) {
-        // Для пользовательского плейлиста логика подсветки опирается на совпадение объекта плейлиста
-        // Т.к. currentPlaylist === userTracks создается на лету, мы просто не подсвечиваем его
-        // (можно доработать при необходимости, но для юзерского списка это не критично)
         return;
     }
     
@@ -1761,12 +2084,6 @@ function closePlaylistOverlay() {
 
 overlayClose.addEventListener('click', closePlaylistOverlay);
 overlayBackdrop.addEventListener('click', closePlaylistOverlay);
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
-        closePlaylistOverlay();
-    }
-});
 
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', (e) => {
