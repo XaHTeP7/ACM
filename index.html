@@ -484,6 +484,61 @@ body::before{
     border-color: var(--copper);
 }
 
+/* ===== КНОПКА ЗВЕЗДЫ (FAVORITE) ===== */
+.fav-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,.1);
+    color: #7e8895;
+    font-size: 14px;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 10px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    line-height: 1;
+    font-family: inherit;
+    padding: 0;
+}
+.fav-btn:hover {
+    color: var(--copper);
+    border-color: var(--copper);
+}
+.fav-btn.is-fav {
+    color: #ffb400;
+    border-color: rgba(255,180,0,.6);
+    background: rgba(255,180,0,.08);
+}
+
+/* ===== КНОПКА SHARE ===== */
+.share-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,.1);
+    color: #7e8895;
+    font-size: 13px;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 6px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    line-height: 1;
+    font-family: inherit;
+    padding: 0;
+}
+.share-btn:hover {
+    color: var(--copper);
+    border-color: var(--copper);
+}
+
 /* ===== ЭЛЕМЕНТЫ ТРЕКОВ ===== */
 .track-list{
     display:flex;
@@ -723,6 +778,40 @@ body::before{
 .overlay-list-wrapper::-webkit-scrollbar-track { background: transparent; }
 .overlay-list-wrapper::-webkit-scrollbar-thumb { background: rgba(224,90,29,.3); border-radius: 2px; }
 
+/* ===== ВКЛАДКИ В ОВЕРЛЕЕ ===== */
+.overlay-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 12px 15px 0;
+    flex-wrap: wrap;
+}
+
+.overlay-tab {
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+}
+
+.overlay-tab:hover {
+    color: #fff;
+    border-color: rgba(224,90,29,.4);
+}
+
+.overlay-tab.active {
+    color: var(--copper);
+    border-color: var(--copper);
+    background: rgba(224,90,29,.12);
+}
+
 /* ===== ПОИСК И СВОРАЧИВАЕМЫЙ ФИЛЬТР ===== */
 .overlay-tools {
     padding: 12px 15px 0;
@@ -859,6 +948,29 @@ body::before{
     font-size: 12px;
 }
 
+/* ===== ТОСТ ===== */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%) translateY(20px);
+    background: #12151b;
+    border: 1px solid var(--copper);
+    color: #fff;
+    font-size: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 2000;
+}
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
 /* ===== ФУТЕР ===== */
 .footer{
     text-align:center;
@@ -957,6 +1069,9 @@ body::before{
         right: 15px;
         width: 50px;
         height: 50px;
+    }
+    .toast {
+        bottom: 80px;
     }
 }
 </style>
@@ -1067,6 +1182,13 @@ body::before{
             <h2 class="overlay-title" id="overlay-title">PLAYLIST</h2>
             <button class="overlay-close" id="overlay-close">✕</button>
         </div>
+        <div class="overlay-tabs" id="overlay-tabs">
+            <div class="overlay-tab active" data-tab="rockstep">Rockstep</div>
+            <div class="overlay-tab" data-tab="dubstep">Dubstep</div>
+            <div class="overlay-tab" data-tab="favorites">Favorites</div>
+            <div class="overlay-tab" data-tab="recent">Recent</div>
+            <div class="overlay-tab" data-tab="user">My Playlist</div>
+        </div>
         <div class="overlay-tools" id="overlay-tools">
             <input type="text" class="overlay-search" id="overlay-search" placeholder="Поиск по названию или жанру...">
             <div class="filter-toggle-row">
@@ -1080,6 +1202,8 @@ body::before{
         </div>
     </div>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <div class="footer">
 
@@ -1138,7 +1262,21 @@ const translations = {
         genresBtn: "Жанры",
         myPlaylistTitle: "Мой плейлист",
         rockstepCollection: "ROCKSTEP COLLECTION",
-        dubstepCollection: "DUBSTEP COLLECTION"
+        dubstepCollection: "DUBSTEP COLLECTION",
+        favoritesTitle: "Избранное",
+        recentTitle: "Недавно прослушанные",
+        favoritesEmpty: "Нет избранных треков. Нажмите ☆ у трека, чтобы добавить.",
+        recentEmpty: "Вы ещё не слушали треки.",
+        titleFavAdd: "В избранное",
+        titleFavRemove: "Убрать из избранного",
+        titleShare: "Скопировать ссылку",
+        linkCopied: "Ссылка скопирована",
+        linkCopyFailed: "Не удалось скопировать",
+        tabsRockstep: "Rockstep",
+        tabsDubstep: "Dubstep",
+        tabsFavorites: "Избранное",
+        tabsRecent: "Недавние",
+        tabsUser: "Мой плейлист"
     },
     en: {
         aboutTitle: "About Project",
@@ -1166,7 +1304,21 @@ const translations = {
         genresBtn: "Genres",
         myPlaylistTitle: "My Playlist",
         rockstepCollection: "ROCKSTEP COLLECTION",
-        dubstepCollection: "DUBSTEP COLLECTION"
+        dubstepCollection: "DUBSTEP COLLECTION",
+        favoritesTitle: "Favorites",
+        recentTitle: "Recently Played",
+        favoritesEmpty: "No favorites yet. Click ☆ on a track to add.",
+        recentEmpty: "You haven't listened to any tracks yet.",
+        titleFavAdd: "Add to favorites",
+        titleFavRemove: "Remove from favorites",
+        titleShare: "Copy link",
+        linkCopied: "Link copied",
+        linkCopyFailed: "Copy failed",
+        tabsRockstep: "Rockstep",
+        tabsDubstep: "Dubstep",
+        tabsFavorites: "Favorites",
+        tabsRecent: "Recent",
+        tabsUser: "My Playlist"
     }
 };
 
@@ -1196,7 +1348,6 @@ function applyLanguage() {
     const searchEl = document.getElementById('overlay-search');
     const filterBtn = document.getElementById('filter-toggle-btn');
     
-    // Если трек не выбран (по умолчанию)
     const playerTitle = document.getElementById('player-title');
     const playerGenre = document.getElementById('player-genre');
     
@@ -1212,7 +1363,16 @@ function applyLanguage() {
     if (searchEl) searchEl.placeholder = t.searchPlaceholder;
     if (filterBtn) filterBtn.textContent = t.genresBtn;
 
-    // Если открыт оверлей, обновляем заголовок и список
+    // Обновляем подписи вкладок
+    document.querySelectorAll('.overlay-tab').forEach(tab => {
+        const key = tab.dataset.tab;
+        if (key === 'rockstep') tab.textContent = t.tabsRockstep;
+        if (key === 'dubstep') tab.textContent = t.tabsDubstep;
+        if (key === 'favorites') tab.textContent = t.tabsFavorites;
+        if (key === 'recent') tab.textContent = t.tabsRecent;
+        if (key === 'user') tab.textContent = t.tabsUser;
+    });
+
     if (overlay.classList.contains('is-open')) {
         if (currentOverlayMode === 'user') {
             overlayTitle.textContent = t.myPlaylistTitle;
@@ -1220,16 +1380,19 @@ function applyLanguage() {
             overlayTitle.textContent = t.rockstepCollection;
         } else if (currentOverlayMode === 'dubstep') {
             overlayTitle.textContent = t.dubstepCollection;
+        } else if (currentOverlayMode === 'favorites') {
+            overlayTitle.textContent = t.favoritesTitle;
+        } else if (currentOverlayMode === 'recent') {
+            overlayTitle.textContent = t.recentTitle;
         }
-        if (currentOverlayMode !== 'user') {
+        if (currentOverlayMode === 'rockstep' || currentOverlayMode === 'dubstep') {
             renderGenreChips(currentOverlayTracks);
             renderFilteredList();
         } else {
-            openUserPlaylistOverlay();
+            renderSpecialOverlay();
         }
     }
 
-    // Обновляем подсветку кнопок языка
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
     });
@@ -1438,20 +1601,45 @@ const playlistDubstep = [
     { id:'Unleash the Storm', name:'Unleash the Storm', genre:'Melodic Dubstep, Crossbreed' }
 ];
 
-// ===== ПОЛЬЗОВАТЕЛЬСКИЙ ПЛЕЙЛИСТ =====
+// ===== ПОЛЬЗОВАТЕЛЬСКИЕ ХРАНИЛИЩА =====
 const USER_PLAYLIST_KEY = 'acm_user_playlist';
+const FAVORITES_KEY = 'acm_favorites';
+const RECENT_KEY = 'acm_recent';
 
-function getUserPlaylistIds() {
+function readArray(key) {
     try {
-        return JSON.parse(localStorage.getItem(USER_PLAYLIST_KEY) || '[]');
+        const val = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(val) ? val : [];
     } catch { return []; }
 }
 
+function writeArray(key, arr) {
+    localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function getUserPlaylistIds() { return readArray(USER_PLAYLIST_KEY); }
 function saveUserPlaylistIds(ids) {
-    localStorage.setItem(USER_PLAYLIST_KEY, JSON.stringify(ids));
+    writeArray(USER_PLAYLIST_KEY, ids);
     updateAddButtons();
     if (overlay.classList.contains('is-open') && currentOverlayMode === 'user') {
-        openUserPlaylistOverlay();
+        renderSpecialOverlay();
+    }
+}
+
+function getFavoriteIds() { return readArray(FAVORITES_KEY); }
+function saveFavoriteIds(ids) {
+    writeArray(FAVORITES_KEY, ids);
+    updateFavButtons();
+    if (overlay.classList.contains('is-open') && currentOverlayMode === 'favorites') {
+        renderSpecialOverlay();
+    }
+}
+
+function getRecentIds() { return readArray(RECENT_KEY); }
+function saveRecentIds(ids) {
+    writeArray(RECENT_KEY, ids);
+    if (overlay.classList.contains('is-open') && currentOverlayMode === 'recent') {
+        renderSpecialOverlay();
     }
 }
 
@@ -1463,6 +1651,18 @@ function findTrackById(id) {
 
 function getUserPlaylistTracks() {
     return getUserPlaylistIds()
+        .map(id => findTrackById(id))
+        .filter(Boolean);
+}
+
+function getFavoriteTracks() {
+    return getFavoriteIds()
+        .map(id => findTrackById(id))
+        .filter(Boolean);
+}
+
+function getRecentTracks() {
+    return getRecentIds()
         .map(id => findTrackById(id))
         .filter(Boolean);
 }
@@ -1487,6 +1687,20 @@ function moveUserPlaylistItem(fromIndex, toIndex) {
     saveUserPlaylistIds(ids);
 }
 
+function toggleFavorite(trackId) {
+    const ids = getFavoriteIds();
+    const idx = ids.indexOf(trackId);
+    if (idx === -1) ids.unshift(trackId);
+    else ids.splice(idx, 1);
+    saveFavoriteIds(ids);
+}
+
+function pushRecent(trackId) {
+    const ids = getRecentIds().filter(id => id !== trackId);
+    ids.unshift(trackId);
+    saveRecentIds(ids.slice(0, 10));
+}
+
 function updateAddButtons() {
     const ids = getUserPlaylistIds();
     const t = translations[currentLang];
@@ -1498,6 +1712,54 @@ function updateAddButtons() {
     });
 }
 
+function updateFavButtons() {
+    const ids = getFavoriteIds();
+    const t = translations[currentLang];
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+        const isFav = ids.includes(btn.dataset.trackId);
+        btn.classList.toggle('is-fav', isFav);
+        btn.textContent = isFav ? '★' : '☆';
+        btn.title = isFav ? t.titleFavRemove : t.titleFavAdd;
+    });
+}
+
+function copyShareLink(trackId) {
+    const url = `${location.origin}${location.pathname}?track=${encodeURIComponent(trackId)}`;
+    const done = () => showToast(translations[currentLang].linkCopied);
+    const fail = () => showToast(translations[currentLang].linkCopyFailed);
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done, fail));
+    } else {
+        fallbackCopy(url, done, fail);
+    }
+}
+
+function fallbackCopy(text, done, fail) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+    } catch {
+        fail();
+    }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
 // ===== СТАТИСТИКА =====
 let trackStats = {};
 
@@ -1506,13 +1768,9 @@ async function fetchStats() {
         const res = await fetch(`${WORKER_URL}/stats`);
         trackStats = await res.json();
         if (overlay.classList.contains('is-open')) {
-            if (currentOverlayMode === 'user') {
-                openUserPlaylistOverlay();
-            } else if (currentOverlayMode === 'rockstep') {
-                openPlaylistOverlay('rockstep');
-            } else if (currentOverlayMode === 'dubstep') {
-                openPlaylistOverlay('dubstep');
-            }
+            if (currentOverlayMode === 'rockstep') openPlaylistOverlay('rockstep');
+            else if (currentOverlayMode === 'dubstep') openPlaylistOverlay('dubstep');
+            else renderSpecialOverlay();
         }
     } catch (e) {
         console.log('Stats error:', e);
@@ -1544,7 +1802,7 @@ let currentPlaylist = playlistRockstep;
 let currentIndex = 0;
 let isShuffle = false;
 let isRepeat = false;
-let isPlayerInitialized = false; // Флаг, запущен ли плеер
+let isPlayerInitialized = false;
 
 let audioCtx = null;
 let analyser = null;
@@ -1674,7 +1932,7 @@ async function loadTrack(index, playlist, autoPlay = true){
 
     currentPlaylist = playlist;
     currentIndex = index;
-    isPlayerInitialized = true; // Отмечаем, что плеер запущен
+    isPlayerInitialized = true;
 
     const track = playlist[index];
 
@@ -1712,7 +1970,6 @@ async function loadTrack(index, playlist, autoPlay = true){
 
         document.querySelectorAll('.track-item').forEach(el => el.classList.remove('active'));
         
-        // Обновляем подсветку в оверлее
         const overlayItems = overlayList.querySelectorAll('.track-item');
         overlayItems.forEach((el, idx) => {
             const isActive = (currentPlaylist === playlist && currentIndex === idx);
@@ -1734,8 +1991,6 @@ async function loadTrack(index, playlist, autoPlay = true){
 }
 
 function togglePlay(){
-    // Если плеер не инициализирован (пользователь нажал Play на пустом плеере), 
-    // запускаем первый трек из дефолтного плейлиста
     if (!isPlayerInitialized) {
         loadTrack(0, playlistRockstep, true);
         return;
@@ -1771,16 +2026,19 @@ audio.addEventListener('play', () => {
     setPlayingState(true);
 
     const currentTrack = currentPlaylist[currentIndex];
-    if (currentTrack && lastHitTrackId !== currentTrack.id) {
-        lastHitTrackId = currentTrack.id;
-        
-        fetch(`${WORKER_URL}/hit?track=${encodeURIComponent(currentTrack.id)}`, {
-            headers: {
-                'X-App-Token': 'ACM-SECURE-STREAM'
-            }
-        })
-        .then(() => fetchStats())
-        .catch(e => console.log('Hit error:', e));
+    if (currentTrack) {
+        pushRecent(currentTrack.id);
+        if (lastHitTrackId !== currentTrack.id) {
+            lastHitTrackId = currentTrack.id;
+            
+            fetch(`${WORKER_URL}/hit?track=${encodeURIComponent(currentTrack.id)}`, {
+                headers: {
+                    'X-App-Token': 'ACM-SECURE-STREAM'
+                }
+            })
+            .then(() => fetchStats())
+            .catch(e => console.log('Hit error:', e));
+        }
     }
 });
 
@@ -1882,9 +2140,10 @@ const genreChips = document.getElementById('genre-chips');
 const overlayTools = document.getElementById('overlay-tools');
 const filterToggleBtn = document.getElementById('filter-toggle-btn');
 const filterActiveLabel = document.getElementById('filter-active-label');
+const overlayTabs = document.getElementById('overlay-tabs');
 
 let activeGenreFilter = 'all';
-let currentOverlayMode = null; // 'rockstep' | 'dubstep' | 'user'
+let currentOverlayMode = null;
 let currentOverlayTracks = [];
 
 document.querySelectorAll('.playlist-btn-block').forEach(btn => {
@@ -1894,7 +2153,7 @@ document.querySelectorAll('.playlist-btn-block').forEach(btn => {
 });
 
 document.getElementById('fixed-playlist-btn').addEventListener('click', () => {
-    openUserPlaylistOverlay();
+    openPlaylistOverlay('user');
 });
 
 filterToggleBtn.addEventListener('click', () => {
@@ -1902,12 +2161,23 @@ filterToggleBtn.addEventListener('click', () => {
     filterToggleBtn.classList.toggle('open', isOpen);
 });
 
-// ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА =====
+document.querySelectorAll('.overlay-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        openPlaylistOverlay(tab.dataset.tab);
+    });
+});
+
 document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         setLanguage(btn.dataset.lang, true);
     });
 });
+
+function setActiveTab(mode) {
+    document.querySelectorAll('.overlay-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === mode);
+    });
+}
 
 function getGenresForTracks(tracks) {
     const set = new Set();
@@ -1976,6 +2246,38 @@ function updateFilterUI() {
     });
 }
 
+function buildTrackRow(track, originalIndex, mode) {
+    const plays = trackStats[track.id] || 0;
+    const isActive = mode !== 'user' && mode !== 'favorites' && mode !== 'recent' &&
+        currentPlaylist === currentOverlayTracks && currentIndex === originalIndex;
+
+    const div = document.createElement('div');
+    div.className = `track-item ${isActive ? 'active' : ''}`;
+    div.innerHTML = `
+        <div class="track-item-info">
+            <div class="track-item-name">${escapeHtml(track.name)}</div>
+            <div class="track-item-meta">${escapeHtml(track.genre || '')}</div>
+        </div>
+        <div class="track-plays">${plays} ▶</div>
+        <button class="fav-btn" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleFavAdd}">☆</button>
+        <button class="share-btn" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleShare}">🔗</button>
+        <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleAdd}">+</button>
+    `;
+    div.addEventListener('click', (e) => {
+        if (e.target.closest('.add-to-playlist')) return;
+        if (e.target.closest('.fav-btn')) return;
+        if (e.target.closest('.share-btn')) return;
+        if (mode === 'user') {
+            const userTracks = getUserPlaylistTracks();
+            loadTrack(originalIndex, userTracks, true);
+        } else {
+            loadTrack(originalIndex, currentOverlayTracks, true);
+        }
+        updateOverlayActive();
+    });
+    return div;
+}
+
 function renderFilteredList() {
     if (!currentOverlayMode) return;
     overlayList.innerHTML = '';
@@ -2000,31 +2302,7 @@ function renderFilteredList() {
 
     filtered.forEach(track => {
         const originalIndex = currentOverlayTracks.indexOf(track);
-        const plays = trackStats[track.id] || 0;
-        const isActive = currentOverlayMode !== 'user' &&
-            currentPlaylist === currentOverlayTracks &&
-            currentIndex === originalIndex;
-
-        const div = document.createElement('div');
-        div.className = `track-item ${isActive ? 'active' : ''}`;
-        div.innerHTML = `
-            <div class="track-item-info">
-                <div class="track-item-name">${escapeHtml(track.name)}</div>
-                <div class="track-item-meta">${escapeHtml(track.genre || '')}</div>
-            </div>
-            <div class="track-plays">${plays} ▶</div>
-            <button class="add-to-playlist" data-track-id="${escapeHtml(track.id)}" title="${translations[currentLang].titleAdd}">+</button>
-        `;
-        div.addEventListener('click', (e) => {
-            if (e.target.closest('.add-to-playlist')) return;
-            if (currentOverlayMode === 'user') {
-                const userTracks = getUserPlaylistTracks();
-                loadTrack(originalIndex, userTracks, true);
-            } else {
-                loadTrack(originalIndex, currentOverlayTracks, true);
-            }
-            updateOverlayActive();
-        });
+        const div = buildTrackRow(track, originalIndex, currentOverlayMode);
         overlayList.appendChild(div);
     });
 
@@ -2035,46 +2313,64 @@ function renderFilteredList() {
         });
     });
 
+    overlayList.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.dataset.trackId);
+        });
+    });
+
+    overlayList.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyShareLink(btn.dataset.trackId);
+        });
+    });
+
     updateAddButtons();
+    updateFavButtons();
 }
 
-function openPlaylistOverlay(genre) {
-    if (genre === 'user') {
-        openUserPlaylistOverlay();
-        return;
-    }
-
-    currentOverlayMode = genre;
-    currentOverlayTracks = genre === 'rockstep' ? playlistRockstep : playlistDubstep;
-    const t = translations[currentLang];
-    overlayTitle.textContent = genre === 'rockstep' ? t.rockstepCollection : t.dubstepCollection;
-    overlayTools.style.display = '';
-    activeGenreFilter = 'all';
-    overlaySearch.value = '';
-    genreChips.classList.remove('open');
-    filterToggleBtn.classList.remove('open');
-
-    renderGenreChips(currentOverlayTracks);
-    renderFilteredList();
-
-    overlay.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-}
-
-function openUserPlaylistOverlay() {
-    currentOverlayMode = 'user';
-    currentOverlayTracks = getUserPlaylistTracks();
-    overlayTitle.textContent = translations[currentLang].myPlaylistTitle;
-    overlayTools.style.display = 'none';
+function renderSpecialOverlay() {
     overlayList.innerHTML = '';
+    const t = translations[currentLang];
 
-    if (currentOverlayTracks.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'user-playlist-empty';
-        empty.textContent = translations[currentLang].playlistEmpty;
-        overlayList.appendChild(empty);
-    } else {
-        currentOverlayTracks.forEach((track, index) => {
+    if (currentOverlayMode === 'favorites') {
+        const tracks = getFavoriteTracks();
+        if (tracks.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'overlay-empty';
+            empty.textContent = t.favoritesEmpty;
+            overlayList.appendChild(empty);
+            return;
+        }
+        tracks.forEach((track, idx) => {
+            const div = buildTrackRow(track, idx, 'favorites');
+            overlayList.appendChild(div);
+        });
+    } else if (currentOverlayMode === 'recent') {
+        const tracks = getRecentTracks();
+        if (tracks.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'overlay-empty';
+            empty.textContent = t.recentEmpty;
+            overlayList.appendChild(empty);
+            return;
+        }
+        tracks.forEach((track, idx) => {
+            const div = buildTrackRow(track, idx, 'recent');
+            overlayList.appendChild(div);
+        });
+    } else if (currentOverlayMode === 'user') {
+        const tracks = getUserPlaylistTracks();
+        if (tracks.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'user-playlist-empty';
+            empty.textContent = t.playlistEmpty;
+            overlayList.appendChild(empty);
+            return;
+        }
+        tracks.forEach((track, index) => {
             const plays = trackStats[track.id] || 0;
             const div = document.createElement('div');
             div.className = 'track-item';
@@ -2082,16 +2378,16 @@ function openUserPlaylistOverlay() {
             div.dataset.index = index;
             div.dataset.trackId = track.id;
             div.innerHTML = `
-                <div class="drag-handle" title="${translations[currentLang].titleDrag}">⠿</div>
+                <div class="drag-handle" title="${t.titleDrag}">⠿</div>
                 <div class="track-item-info">
                     <div class="track-item-name">${escapeHtml(track.name)}</div>
                     <div class="track-item-meta">${escapeHtml(track.genre)}</div>
                 </div>
                 <div class="track-plays">${plays} ▶</div>
                 <div class="upd-controls">
-                    <button class="upd-btn up" data-action="up" title="${translations[currentLang].titleUp}">↑</button>
-                    <button class="upd-btn down" data-action="down" title="${translations[currentLang].titleDown}">↓</button>
-                    <button class="upd-btn remove" data-action="remove" title="${translations[currentLang].titleRemove}">✕</button>
+                    <button class="upd-btn up" data-action="up" title="${t.titleUp}">↑</button>
+                    <button class="upd-btn down" data-action="down" title="${t.titleDown}">↓</button>
+                    <button class="upd-btn remove" data-action="remove" title="${t.titleRemove}">✕</button>
                 </div>
             `;
             div.querySelector('.track-item-info').addEventListener('click', () => {
@@ -2107,7 +2403,7 @@ function openUserPlaylistOverlay() {
                     if (action === 'down') moveUserPlaylistItem(index, index + 1);
                     if (action === 'remove') {
                         removeFromUserPlaylist(track.id);
-                        openUserPlaylistOverlay();
+                        renderSpecialOverlay();
                     }
                 });
             });
@@ -2131,12 +2427,65 @@ function openUserPlaylistOverlay() {
                 div.classList.remove('drag-over');
                 const fromIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
                 moveUserPlaylistItem(fromIndex, index);
-                openUserPlaylistOverlay();
+                renderSpecialOverlay();
             });
             overlayList.appendChild(div);
         });
     }
 
+    overlayList.querySelectorAll('.add-to-playlist').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            addToUserPlaylist(btn.dataset.trackId);
+        });
+    });
+
+    overlayList.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.dataset.trackId);
+        });
+    });
+
+    overlayList.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyShareLink(btn.dataset.trackId);
+        });
+    });
+
+    updateAddButtons();
+    updateFavButtons();
+}
+
+function openPlaylistOverlay(mode) {
+    if (!mode) return;
+    currentOverlayMode = mode;
+    overlayTools.style.display = 'none';
+
+    if (mode === 'rockstep' || mode === 'dubstep') {
+        currentOverlayTracks = mode === 'rockstep' ? playlistRockstep : playlistDubstep;
+        overlayTitle.textContent = mode === 'rockstep'
+            ? translations[currentLang].rockstepCollection
+            : translations[currentLang].dubstepCollection;
+        overlayTools.style.display = '';
+        activeGenreFilter = 'all';
+        overlaySearch.value = '';
+        genreChips.classList.remove('open');
+        filterToggleBtn.classList.remove('open');
+
+        renderGenreChips(currentOverlayTracks);
+        renderFilteredList();
+    } else {
+        overlayTitle.textContent = mode === 'user'
+            ? translations[currentLang].myPlaylistTitle
+            : mode === 'favorites'
+                ? translations[currentLang].favoritesTitle
+                : translations[currentLang].recentTitle;
+        renderSpecialOverlay();
+    }
+
+    setActiveTab(mode);
     overlay.classList.add('is-open');
     document.body.style.overflow = 'hidden';
 }
@@ -2149,7 +2498,7 @@ function updateOverlayActive() {
     if (!overlay.classList.contains('is-open')) return;
     const items = overlayList.querySelectorAll('.track-item');
     items.forEach(el => el.classList.remove('active'));
-    if (currentOverlayMode === 'user') return;
+    if (currentOverlayMode === 'user' || currentOverlayMode === 'favorites' || currentOverlayMode === 'recent') return;
     
     if (currentPlaylist === currentOverlayTracks) {
         if (items[currentIndex]) items[currentIndex].classList.add('active');
@@ -2184,12 +2533,32 @@ function escapeHtml(value){
         .replaceAll("'","&#039;");
 }
 
+function openFromQuery() {
+    const params = new URLSearchParams(location.search);
+    const trackId = params.get('track');
+    if (!trackId) return;
+
+    let playlist = null;
+    let index = -1;
+    index = playlistRockstep.findIndex(t => t.id === trackId);
+    if (index !== -1) playlist = playlistRockstep;
+    else {
+        index = playlistDubstep.findIndex(t => t.id === trackId);
+        if (index !== -1) playlist = playlistDubstep;
+    }
+
+    if (playlist && index !== -1) {
+        loadTrack(index, playlist, false);
+    }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     currentLang = detectLanguage();
     applyLanguage();
     resizeCanvas();
     fetchStats();
     audio.volume = Number(volumeSlider.value);
+    openFromQuery();
 });
 </script>
 
