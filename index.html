@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ACM — AI Core Mixes</title>
+<title>AI Core Mixes</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -16,6 +16,7 @@
     --card-hover:rgba(255,255,255,.06);
     --text:#ffffff;
     --text-dim:#7e8895;
+    --build-signature: "j7t7tErhuBuU9sUrNE3whutsDKFa4UBlexnSF5_Up1g";
 }
 
 body{
@@ -482,7 +483,6 @@ body::before{
     transform: rotate(180deg);
 }
 
-/* Список внутри развёрнутых блоков — как полноценные строки треков */
 .quick-row {
     display: none;
     flex-direction: column;
@@ -501,7 +501,6 @@ body::before{
 .quick-row::-webkit-scrollbar-track { background: transparent; }
 .quick-row::-webkit-scrollbar-thumb { background: rgba(224,90,29,.3); border-radius: 2px; }
 
-/* Внутри quick-row используем ту же вёрстку .track-item, что и в списках */
 .quick-row .track-item {
     cursor: default;
 }
@@ -574,14 +573,12 @@ body::before{
     background: rgba(255,255,255,0.02);
 }
 
-/* Rockstep — стрелка после названия */
 #btn-genre-rockstep::after {
     content: "▼";
     font-size: 8px;
     transition: transform 0.3s;
 }
 
-/* Dubstep — стрелка перед названием */
 #btn-genre-dubstep::before {
     content: "▼";
     font-size: 8px;
@@ -1404,6 +1401,8 @@ body::before{
 
 <script>
 const WORKER_URL = 'https://acm-audio-proxy.deniskaramanits.workers.dev';
+const SESSION_TOKEN = 'j7t7tErhuBuU9sUrNE3whutsDKFa4UBlexnSF5_Up1g';
+const BUILD_TAG = 'core-2026-r7';
 const LANG_KEY = 'acm_lang';
 const QUICK_OPEN_KEY = 'acm_quick_open';
 
@@ -2290,7 +2289,8 @@ async function loadTrack(index, playlist, autoPlay = true){
         
         const response = await fetch(downloadUrl, {
             headers: {
-                'X-App-Token': 'ACM-SECURE-STREAM'
+                'X-App-Token': 'ACM-SECURE-STREAM',
+                'X-Session-Token': SESSION_TOKEN
             }
         });
 
@@ -2370,7 +2370,8 @@ audio.addEventListener('play', () => {
             
             fetch(`${WORKER_URL}/hit?track=${encodeURIComponent(currentTrack.id)}`, {
                 headers: {
-                    'X-App-Token': 'ACM-SECURE-STREAM'
+                    'X-App-Token': 'ACM-SECURE-STREAM',
+                    'X-Session-Token': SESSION_TOKEN
                 }
             })
             .then(() => fetchStats())
