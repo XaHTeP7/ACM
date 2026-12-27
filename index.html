@@ -163,7 +163,7 @@ body::before{
     border:1px solid rgba(255,255,255,.08);
     border-radius:12px;
     padding:35px;
-    margin-bottom:40px;
+    margin-bottom:20px;
     box-shadow:0 30px 60px rgba(0,0,0,.7);
     display:grid;
     grid-template-columns:260px 1fr;
@@ -386,6 +386,178 @@ body::before{
     border-radius:50%;
     cursor:pointer;
     box-shadow:0 0 6px var(--copper);
+}
+
+/* ===== КОМПАКТНЫЕ БЛОКИ FAVORITES / RECENT ПОД ПЛЕЕРОМ ===== */
+.quick-sections {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    margin-bottom: 28px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.quick-block {
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 240px;
+    min-width: 0;
+    transition: border-color .2s, background .2s;
+}
+
+.quick-block.has-items {
+    cursor: pointer;
+}
+
+.quick-block.has-items:hover {
+    border-color: rgba(224,90,29,.35);
+    background: rgba(255,255,255,.03);
+}
+
+.quick-block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.quick-block-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--copper);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-block-label .count {
+    color: #5a6370;
+    font-family: monospace;
+    font-size: 10px;
+}
+
+.quick-block-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-toggle-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,.1);
+    color: #7e8895;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    cursor: pointer;
+    transition: all .15s;
+    padding: 0;
+    line-height: 1;
+    font-family: inherit;
+}
+
+.quick-toggle-btn:hover {
+    color: var(--copper);
+    border-color: var(--copper);
+}
+
+.quick-toggle-btn.open {
+    color: var(--copper);
+    border-color: var(--copper);
+    background: rgba(224,90,29,.12);
+}
+
+.quick-toggle-btn::after {
+    content: "▼";
+    display: inline-block;
+    transition: transform .25s;
+}
+
+.quick-toggle-btn.open::after {
+    transform: rotate(180deg);
+}
+
+.quick-row {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(224,90,29,.3) transparent;
+    padding-bottom: 2px;
+    width: 100%;
+}
+
+.quick-row.open {
+    display: flex;
+}
+
+.quick-row::-webkit-scrollbar {
+    height: 3px;
+}
+
+.quick-row::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.quick-row::-webkit-scrollbar-thumb {
+    background: rgba(224,90,29,.3);
+    border-radius: 2px;
+}
+
+.quick-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    font-size: 11px;
+    color: #c8d0da;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-pill:hover {
+    color: #fff;
+    border-color: rgba(224,90,29,.5);
+    background: rgba(224,90,29,.08);
+}
+
+.quick-pill.active {
+    color: var(--copper);
+    border-color: var(--copper);
+    background: rgba(224,90,29,.12);
+}
+
+.quick-pill .pill-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-empty {
+    font-size: 11px;
+    color: #5a6370;
+    font-style: italic;
+    white-space: nowrap;
 }
 
 /* ===== БЛОКИ ПЛЕЙЛИСТОВ НА ГЛАВНОЙ ===== */
@@ -1031,11 +1203,18 @@ body::before{
         grid-template-columns:1fr;
         padding:25px;
         gap:25px;
+        margin-bottom: 18px;
     }
     .cover-wrapper{
         margin:0;
         width:220px;
         height:220px;
+    }
+    .quick-sections {
+        flex-direction: column;
+    }
+    .quick-block {
+        flex: 1 1 100%;
     }
     .overlay-content {
         width: 100vw;
@@ -1106,7 +1285,6 @@ body::before{
 
     <div class="player-details">
         <div class="track-category" id="track-category">NOW PLAYING</div>
-        <!-- Дефолтный текст, если ничего не играет -->
         <div class="track-title" id="player-title">AI CORE MIXES</div>
         
         <div class="track-meta-tags">
@@ -1153,6 +1331,35 @@ body::before{
         </div>
     </div>
 
+</div>
+
+<!-- КОМПАКТНЫЕ БЛОКИ ИЗБРАННОГО И НЕДАВНИХ В РЯД ПОД ПЛЕЕРОМ -->
+<div class="quick-sections" id="quick-sections">
+    <div class="quick-block" id="quick-fav-block">
+        <div class="quick-block-head">
+            <div class="quick-block-label">
+                <span id="quick-fav-label">★ Избранное</span>
+                <span class="count" id="quick-fav-count">0</span>
+            </div>
+            <div class="quick-block-right">
+                <button type="button" class="quick-toggle-btn" id="quick-fav-toggle" title="Развернуть"></button>
+            </div>
+        </div>
+        <div class="quick-row" id="quick-fav-row"></div>
+    </div>
+
+    <div class="quick-block" id="quick-recent-block">
+        <div class="quick-block-head">
+            <div class="quick-block-label">
+                <span id="quick-recent-label">🕘 Недавние</span>
+                <span class="count" id="quick-recent-count">0</span>
+            </div>
+            <div class="quick-block-right">
+                <button type="button" class="quick-toggle-btn" id="quick-recent-toggle" title="Развернуть"></button>
+            </div>
+        </div>
+        <div class="quick-row" id="quick-recent-row"></div>
+    </div>
 </div>
 
 <audio id="audio-player" crossorigin="anonymous" preload="auto"></audio>
@@ -1234,6 +1441,7 @@ body::before{
 <script>
 const WORKER_URL = 'https://acm-audio-proxy.deniskaramanits.workers.dev';
 const LANG_KEY = 'acm_lang';
+const QUICK_OPEN_KEY = 'acm_quick_open';
 
 const translations = {
     ru: {
@@ -1276,7 +1484,13 @@ const translations = {
         tabsDubstep: "Dubstep",
         tabsFavorites: "Избранное",
         tabsRecent: "Недавние",
-        tabsUser: "Мой плейлист"
+        tabsUser: "Мой плейлист",
+        quickFavLabel: "★ Избранное",
+        quickRecentLabel: "🕘 Недавние",
+        quickFavEmpty: "Пока пусто — жмите ☆ у треков",
+        quickRecentEmpty: "Ещё ничего не играло",
+        quickExpand: "Развернуть",
+        quickCollapse: "Свернуть"
     },
     en: {
         aboutTitle: "About Project",
@@ -1318,7 +1532,13 @@ const translations = {
         tabsDubstep: "Dubstep",
         tabsFavorites: "Favorites",
         tabsRecent: "Recent",
-        tabsUser: "My Playlist"
+        tabsUser: "My Playlist",
+        quickFavLabel: "★ Favorites",
+        quickRecentLabel: "🕘 Recent",
+        quickFavEmpty: "Empty — click ☆ on tracks",
+        quickRecentEmpty: "Nothing played yet",
+        quickExpand: "Expand",
+        quickCollapse: "Collapse"
     }
 };
 
@@ -1363,7 +1583,6 @@ function applyLanguage() {
     if (searchEl) searchEl.placeholder = t.searchPlaceholder;
     if (filterBtn) filterBtn.textContent = t.genresBtn;
 
-    // Обновляем подписи вкладок
     document.querySelectorAll('.overlay-tab').forEach(tab => {
         const key = tab.dataset.tab;
         if (key === 'rockstep') tab.textContent = t.tabsRockstep;
@@ -1372,6 +1591,13 @@ function applyLanguage() {
         if (key === 'recent') tab.textContent = t.tabsRecent;
         if (key === 'user') tab.textContent = t.tabsUser;
     });
+
+    const qf = document.getElementById('quick-fav-label');
+    const qr = document.getElementById('quick-recent-label');
+    if (qf) qf.textContent = t.quickFavLabel;
+    if (qr) qr.textContent = t.quickRecentLabel;
+
+    renderQuickSections();
 
     if (overlay.classList.contains('is-open')) {
         if (currentOverlayMode === 'user') {
@@ -1621,6 +1847,7 @@ function getUserPlaylistIds() { return readArray(USER_PLAYLIST_KEY); }
 function saveUserPlaylistIds(ids) {
     writeArray(USER_PLAYLIST_KEY, ids);
     updateAddButtons();
+    renderQuickSections();
     if (overlay.classList.contains('is-open') && currentOverlayMode === 'user') {
         renderSpecialOverlay();
     }
@@ -1630,6 +1857,7 @@ function getFavoriteIds() { return readArray(FAVORITES_KEY); }
 function saveFavoriteIds(ids) {
     writeArray(FAVORITES_KEY, ids);
     updateFavButtons();
+    renderQuickSections();
     if (overlay.classList.contains('is-open') && currentOverlayMode === 'favorites') {
         renderSpecialOverlay();
     }
@@ -1638,6 +1866,7 @@ function saveFavoriteIds(ids) {
 function getRecentIds() { return readArray(RECENT_KEY); }
 function saveRecentIds(ids) {
     writeArray(RECENT_KEY, ids);
+    renderQuickSections();
     if (overlay.classList.contains('is-open') && currentOverlayMode === 'recent') {
         renderSpecialOverlay();
     }
@@ -1758,6 +1987,119 @@ function showToast(msg) {
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ===== СВОРАЧИВАЕМЫЕ БЛОКИ FAVORITES / RECENT =====
+function getQuickOpenState() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(QUICK_OPEN_KEY) || '{}');
+        return {
+            fav: !!raw.fav,
+            recent: !!raw.recent
+        };
+    } catch {
+        return { fav: false, recent: false };
+    }
+}
+
+function setQuickOpenState(state) {
+    localStorage.setItem(QUICK_OPEN_KEY, JSON.stringify(state));
+}
+
+function applyQuickOpenState() {
+    const state = getQuickOpenState();
+    const t = translations[currentLang];
+
+    const favRow = document.getElementById('quick-fav-row');
+    const favToggle = document.getElementById('quick-fav-toggle');
+    const recentRow = document.getElementById('quick-recent-row');
+    const recentToggle = document.getElementById('quick-recent-toggle');
+
+    if (favRow) favRow.classList.toggle('open', state.fav);
+    if (favToggle) {
+        favToggle.classList.toggle('open', state.fav);
+        favToggle.title = state.fav ? t.quickCollapse : t.quickExpand;
+    }
+
+    if (recentRow) recentRow.classList.toggle('open', state.recent);
+    if (recentToggle) {
+        recentToggle.classList.toggle('open', state.recent);
+        recentToggle.title = state.recent ? t.quickCollapse : t.quickExpand;
+    }
+}
+
+function toggleQuickBlock(kind) {
+    const state = getQuickOpenState();
+    state[kind] = !state[kind];
+    setQuickOpenState(state);
+    applyQuickOpenState();
+}
+
+function renderQuickSections() {
+    const t = translations[currentLang];
+    const favRow = document.getElementById('quick-fav-row');
+    const favCount = document.getElementById('quick-fav-count');
+    const recentRow = document.getElementById('quick-recent-row');
+    const recentCount = document.getElementById('quick-recent-count');
+
+    if (!favRow || !recentRow) return;
+
+    const favTracks = getFavoriteTracks();
+    favCount.textContent = String(favTracks.length);
+    favRow.innerHTML = '';
+
+    if (favTracks.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'quick-empty';
+        empty.textContent = t.quickFavEmpty;
+        favRow.appendChild(empty);
+    } else {
+        favTracks.forEach(track => {
+            const pill = createQuickPill(track);
+            favRow.appendChild(pill);
+        });
+    }
+
+    const recentTracks = getRecentTracks();
+    recentCount.textContent = String(recentTracks.length);
+    recentRow.innerHTML = '';
+
+    if (recentTracks.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'quick-empty';
+        empty.textContent = t.quickRecentEmpty;
+        recentRow.appendChild(empty);
+    } else {
+        recentTracks.forEach(track => {
+            const pill = createQuickPill(track);
+            recentRow.appendChild(pill);
+        });
+    }
+
+    applyQuickOpenState();
+}
+
+function createQuickPill(track) {
+    const pill = document.createElement('div');
+    pill.className = 'quick-pill';
+    const active = isPlayerInitialized && currentPlaylist[currentIndex] && currentPlaylist[currentIndex].id === track.id;
+    if (active) pill.classList.add('active');
+    pill.title = `${track.name} — ${track.genre || ''}`;
+    pill.innerHTML = `<span class="pill-title">${escapeHtml(track.name)}</span>`;
+    pill.addEventListener('click', () => {
+        let playlist = null;
+        let index = -1;
+        index = playlistRockstep.findIndex(t => t.id === track.id);
+        if (index !== -1) playlist = playlistRockstep;
+        else {
+            index = playlistDubstep.findIndex(t => t.id === track.id);
+            if (index !== -1) playlist = playlistDubstep;
+        }
+        if (playlist && index !== -1) {
+            loadTrack(index, playlist, true);
+        }
+    });
+    return pill;
 }
 
 // ===== СТАТИСТИКА =====
@@ -1979,6 +2321,8 @@ async function loadTrack(index, playlist, autoPlay = true){
         timeCurrent.textContent = '00:00';
         timeTotal.textContent = '00:00';
 
+        renderQuickSections();
+
         if(autoPlay){
             initAudioContext();
             audio.play().catch(e => console.log('Autoplay issue:', e));
@@ -2171,6 +2515,26 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         setLanguage(btn.dataset.lang, true);
     });
+});
+
+document.getElementById('quick-fav-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleQuickBlock('fav');
+});
+
+document.getElementById('quick-recent-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleQuickBlock('recent');
+});
+
+document.getElementById('quick-fav-block').addEventListener('click', (e) => {
+    if (e.target.closest('.quick-pill')) return;
+    toggleQuickBlock('fav');
+});
+
+document.getElementById('quick-recent-block').addEventListener('click', (e) => {
+    if (e.target.closest('.quick-pill')) return;
+    toggleQuickBlock('recent');
 });
 
 function setActiveTab(mode) {
@@ -2558,6 +2922,7 @@ window.addEventListener('DOMContentLoaded', () => {
     resizeCanvas();
     fetchStats();
     audio.volume = Number(volumeSlider.value);
+    renderQuickSections();
     openFromQuery();
 });
 </script>
